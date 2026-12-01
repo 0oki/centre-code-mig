@@ -1,0 +1,11 @@
+Station code 	Latitude 	Longitude
+ABH 	49.88 	7.55
+BABA 	48.72 	8.19
+ENDD 	47.71 	7.74
+FELD 	47.88 	8
+GUT 	48.07 	9.11
+KIZ 	47.96 	7.92
+KTD 	49.32 	8.08
+MESL 	49.27 	8.02
+OPP 	48.5 	8.19
+VOGT 	48.08 	7.67

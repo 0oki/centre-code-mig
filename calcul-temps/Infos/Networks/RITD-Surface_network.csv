@@ -1,0 +1,60 @@
+//The microseismic monitoring at Rittershoffen began 6 months before any drilling. Four permanent stations were deployed at the surface in 2012 and completed the network of eight surface stations from the Soultz-sous-For�ts network.,,,,,,,,,,,,
+//The permanent network is composed of one or three-component seismometers.,,,,,,,,,,,,
+//,,,,,,,,,,,,
+//A temporary network of 31 stations (TOPASE network) was deployed from June 2013 to November 2014 to improve the dectection and location of the seismic monitoring during the field development operations.,,,,,,,,,,,,
+//The stations of the temporary network were three-component seismometers belonging to the Geophysical Instrument Pool Potsdam (GIPP) of the GFZ German Research Centre for Geosciences.,,,,,,,,,,,,
+//,,,,,,,,,,,,
+//Easting and northing in the file refer to the extended Lambert II Cartesian system.,,,,,,,,,,,,
+//The coordinates of the stations in the extended Lambert II Cartesian system have been obtained from Maurer et al.,2020, Seismicity induced during the development of the Rittershoffen geothermal field, France.,,,,,,,,,
+//,,,,,,,,,,,,
+//The latitude and longitude in the WGS84 coordinate system have been derived from the extended Lambert II Cartesian system.,,,,,,,,,,,,
+//,,,,,,,,,,,,
+//Associated recording periods of the stations:,,,,,,,,,,,,
+//P1: from beginning of monitoring,,,,,,,,,,,,
+//P2: from GRT-1 chemical and hydraulic stimulation,,,,,,,,,,,,
+//P3: before GRT-2 drilling,,,,,,,,,,,,
+//,,,,,,,,,,,,
+//Network,Station,Easting (m),Northing (m),Depth (m MSL),Latitude (degree),Longitude (degree),Sensor types,P1,P2,P3,Start time,End time
+Permanent,BETS,1 009 624.30,2 447 374.90,-146,48.89357,7.92429,3-C L4C seismometer,1,1,1,2012-01-18,2017-11-28
+Permanent,FORA,1 004 921.70,2 452 089.60,-156,48.93882,7.86487,3-C L4C seismometer,1,1,1,2000-06-25,
+Permanent,GUNS,999 344.60,2 449 908.10,-224,48.92276,7.78691,1-C L4C seismometer,1,1,1,2002-11-14,
+Permanent,KEFF,1 005 387.20,2 455 522.60,-208,48.96930,7.87450,1-C L4C seismometer,1,1,1,2002-11-14,
+Permanent,KUHL,1 009 871.80,2449753,-176,48.91473,7.92996,1-C L4C seismometer,1,1,1,1998-01-01,x    
+Permanent,LAMP,1 000 768.60,2 454 636.30,-257,48.96426,7.81077,1-C L4C seismometer,1,1,1,2002-11-14,
+Permanent,OBER,1 012 458.40,2 451 824.50,-177,48.93164,7.96716,3-C L4C seismometer,1,1,1,2012-01-17,2017-11-28
+Permanent,OPS,1 006 369.10,2 450 232.90,-198,48.92126,7.88278,3-C L4C seismometer,1,1,1,2002-11-14,2018-10-15
+Permanent,RITT,1 012 306.70,2 447 654.70,-138,48.89436,7.96103,3-C L4C seismometer,1,1,1,2012-01-17,2017-11-28
+Permanent,SCHW,1 005 375.80,2 447 345.10,-143,48.89600,7.86650,1-C L4C seismometer,1,1,1,2000-06-29,2018-09-07
+Permanent,STUN,1 014 315.60,2 450 563.50,-146,48.91914,7.99119,3-C L4C seismometer,1,1,1,2012-01-17,2017-11-28
+Permanent,SURB,1 003 874.70,2 449 430.30,-203,48.91564,7.84808,3-C L4C seismometer,1,1,1,2002-11-14,2018-09-06
+Temporary,E3022,1 005 972.50,2 448 936.60,-182,48.90989,7.87614,3-C L4C seismometer,0,0,1,2014-03-25,2014-10-22
+Temporary,E3024,1 007 780.70,2 443 765.90,-156,48.86239,7.89575,3-C L4C seismometer,0,0,1,2014-03-12,2014-11-12
+Temporary,E3025,1 009 739.10,2 442 950.10,-140,48.85383,7.92157,3-C L4C seismometer,0,0,1,2014-03-12,2014-11-12
+Temporary,E3030,1013616,2444769,-136,48.86765,7.97601,3-C L4C seismometer,0,0,1,2014-03-13,2014-11-12
+Temporary,E3033,1 014 891.80,2 447 162.20,-134,48.88828,7.99569,3-C L4C seismometer,0,0,1,2014-03-25,2014-11-12
+Temporary,E3034,1 011 363.20,2 452 718.80,-150,48.94036,7.95313,3-C L4C seismometer,0,0,1,2014-03-13,2014-11-12
+Temporary,E3078,1 012 931.80,2448467,-161,48.90124,7.97032,3-C L4C seismometer,0,0,1,2014-03-25,2014-11-13
+Temporary,E3087,1 006 194.10,2 445 682.70,-160,48.88058,7.87603,3-C L4C seismometer,0,0,1,2014-03-12,2014-11-12
+Temporary,E3088,1 009 872.20,2 449 747.50,-185,48.91468,7.92996,3-C L4C seismometer,0,0,1,2014-03-27,2014-11-12
+Temporary,E3091,1 014 489.80,2 449 656.80,-129,48.91090,7.99267,3-C L4C seismometer,0,0,1,2014-03-13,2014-11-13
+Temporary,E3094,1 007 480.10,2 451 506.20,-152,48.93197,7.89912,3-C L4C seismometer,0,0,1,2014-03-13,2014-11-12
+Temporary,E3096,1 010 572.30,2 447 695.70,-153,48.89584,7.93749,3-C L4C seismometer,0,0,1,2014-03-27,2014-11-12
+Temporary,E3099,1 011 863.90,2 442 894.20,-137,48.85197,7.95038,3-C L4C seismometer,0,0,1,2014-03-12,2014-11-12
+Temporary,E3100,1 010 661.20,2 447 676.40,-153,48.89561,7.93868,3-C L4C seismometer,0,0,1,2014-03-13,2014-11-12
+Temporary,E3101,1 009 269.30,2 452 535.80,-148,48.94006,7.92446,3-C L4C seismometer,0,0,1,2014-03-27,2014-11-12
+Temporary,E3300,1 013 394.70,2 449 956.10,-129,48.91429,7.97807,3-C L4C seismometer,0,0,1,2013-07-03,2014-11-13
+Temporary,E3301,1 011 395.50,2 448 938.10,-172,48.90645,7.94989,3-C L4C seismometer,0,1,1,2013-06-19,2014-11-12
+Temporary,E3302,1 009 983.80,2 451 388.60,-145,48.92932,7.93307,3-C L4C seismometer,0,0,1,2013-07-03,2014-11-12
+Temporary,E3304,1 013 385.80,2446283,-131,48.88137,7.97436,3-C L4C seismometer,0,0,1,2013-07-19,2014-11-12
+Temporary,E3305,1 011 216.50,2 446 617.30,-149,48.88576,7.94520,3-C L4C seismometer,0,0,1,2013-07-18,2014-11-12
+Temporary,E3306,1 007 340.80,2 446 496.70,-154,48.88715,7.89240,3-C L4C seismometer,0,0,1,2013-07-12,2014-11-12
+Temporary,E3307,1 009 955.20,2444680,-139,48.86920,7.92618,3-C L4C seismometer,0,0,1,2013-07-12,2014-11-12
+Temporary,E3308,1 007 578.80,2 448 349.60,-174,48.90361,7.89742,3-C L4C seismometer,0,1,1,2013-06-24,2014-11-12
+Temporary,E3310,1 008 593.70,2 445 272.50,-147,48.87538,7.90825,3-C L4C seismometer,0,0,1,2013-07-12,2014-11-12
+Temporary,E3311,1 009 752.30,2 446 444.80,-159,48.88515,7.92513,3-C L4C seismometer,0,0,1,2013-07-18,2014-11-12
+Temporary,E3312,1015300,2 445 164.70,-128,48.87011,7.99928,3-C L4C seismometer,0,0,1,2013-07-19,2014-11-12
+Temporary,E3313,1 008 256.60,2450042,-182,48.91835,7.90827,3-C L4C seismometer,0,1,1,2013-06-20,2014-11-12
+Temporary,E3314,1 014 234.20,2 448 519.40,-147,48.90087,7.98808,3-C L4C seismometer,0,0,1,2013-07-03,2014-11-13
+Temporary,E3315,1 009 443.40,2448820,-175,48.90664,7.92323,3-C L4C seismometer,0,1,1,2013-06-20,2014-11-13
+Temporary,E3316,1012177,2 444 781.80,-132,48.86869,7.95647,3-C L4C seismometer,0,0,1,2013-07-19,2014-11-12
+Temporary,E3317,1 011 370.60,2 450 674.40,-144,48.92203,7.95124,3-C L4C seismometer,0,1,1,2013-06-19,2014-11-12

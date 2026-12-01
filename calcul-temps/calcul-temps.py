@@ -2,7 +2,7 @@ import numpy as np
 from fteik import compute_traveltimes, interpolator
 import pandas as pd
 from speed_model import load_csv, build_velocity
-from parameters import steps, nx, ny, z_bottom, src_syn, stations_syn_man, stations_syn_imp
+from parameters import steps, nx, ny, nz, src_syn, stations_syn_man, stations_syn_imp
 
 def load_files(respath, locpath, timepath, nb_stations): 
     """
@@ -29,11 +29,12 @@ def load_files(respath, locpath, timepath, nb_stations):
         np.array([float(rows[k].strip().split()[1]) for k in range(nb_stations)]) - t0
 
     # Importation des localisations des stations
-    recepteurs = pd.read_csv(locpath, sep="\t", header=None).iloc[:nb_stations]
+    recepteurs = pd.read_csv(locpath, sep=r"\s+", decimal=".", header=None).iloc[:nb_stations]
+    recepteurs = recepteurs.to_numpy(dtype=float)
 
     return src, recepteurs, (tpo, tso)
 
-def time_calculation(steps, ny, nx, velpath, z_bottom, synthetic=False, loadres=None, src=None, recepteurs=None, reception=False, txt=False, manuel=True, nb_stations=0, locpath=stations_syn_imp):
+def time_calculation(steps, ny, nx, velpath, synthetic=False, loadres=None, src=None, recepteurs=None, reception=False, txt=False, manuel=True, nb_stations=0, locpath=stations_syn_imp):
     """
     --steps : (dz, dx, dy) indiqués dans parameters.py
     --ny, nx : idem
@@ -57,8 +58,8 @@ def time_calculation(steps, ny, nx, velpath, z_bottom, synthetic=False, loadres=
 
     # Modèle de vitesse
     layers = load_csv(velpath)
-    vel_vp = build_velocity(layers,"vp",z_bottom,dz,nx,ny)
-    vel_vs = build_velocity(layers,"vs",z_bottom,dz,nx,ny)
+    vel_vp = build_velocity(layers,"vp",dz,nx,ny,nz)
+    vel_vs = build_velocity(layers,"vs",dz,nx,ny,nz)
 
     # Si l'on importe des données de l'extérieur
     if not synthetic:
@@ -77,8 +78,8 @@ def time_calculation(steps, ny, nx, velpath, z_bottom, synthetic=False, loadres=
     if reception:
         f_vp = np.array([interpolator(ttp, (dz, dx, dy)) for ttp in tt_vp])
         f_vs = np.array([interpolator(tts, (dz, dx, dy)) for tts in tt_vs])
-        tpc = np.array([np.round(fp(recepteurs),2) for fp in f_vp])
-        tsc = np.array([np.round(fs(recepteurs),2) for fs in f_vs])
+        tpc = np.array([fp(recepteurs) for fp in f_vp])
+        tsc = np.array([fs(recepteurs) for fs in f_vs])
 
 
     # Écriture des fichiers
@@ -91,26 +92,29 @@ def time_calculation(steps, ny, nx, velpath, z_bottom, synthetic=False, loadres=
 
     if txt:
         tt = np.concatenate((tpc.T, tsc.T), axis=1)
-        np.savetxt("temps-reception/temps_pointe.txt",tt)
+        np.savetxt("temps_pointe_rd.txt",tt)
 
     # Renvoi des résidus
     if not synthetic:
-        res_p = tpo - tpc
-        res_s = tso - tsc
+        res_p = tpo - np.round(tpc,2)
+        res_s = tso - np.round(tsc,2)
+        print(res_p, res_s)
         return res_p, res_s
         
 
 def main():
     """
     Exemple d'instruction pour des séismes synthétiques :
-    time_calculation(steps, ny, nx, "Velocity_model.csv", z_bottom=z_bottom, synthetic=True, src=src_syn, reception=True, recepteurs=stations_syn)
+    time_calculation(steps, ny, nx, "Velocity_model.csv", synthetic=True, src=src_syn, reception=True, recepteurs=stations_syn)
     ``
 
     Exemple d'instruction pour des séismes non synthétiques :
     loadres = load_files("resultat_loc.txt", "position_station.txt", "temps_pointe.txt", 3)
-    time_calculation(steps, ny, nx, "Velocity_model.csv", z_bottom,  synthetic=False, )
+    time_calculation(steps, ny, nx, "Velocity_model.csv", synthetic=False, )
 
     """
-    time_calculation(steps,ny,nx,"Velocity_model.csv",z_bottom, synthetic=True, src=src_syn, reception=True, txt=True, manuel=False, nb_stations=5)
+    #time_calculation(steps,ny,nx,"Velocity_model.csv", synthetic=True, src=src_syn, reception=True, txt=True, manuel=False, nb_stations=10)
+    loadres = load_files("resultat_loc.txt", "position_station.txt", "temps_pointe.txt", 10)
+    time_calculation(steps, ny, nx, "Velocity_model.csv", loadres=loadres,  synthetic=False, reception=True, manuel=True)
 
 main()

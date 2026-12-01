@@ -17,7 +17,7 @@ real,allocatable,dimension(:)  ::q,sigmap,sigmas
 character(132)      ::filename_picks,filename_rcv,filename_loc,filename_locbin,filename_vel,filename_velS
 real,allocatable,dimension(:,:,:)::sumtcal,ressum,resi,t0j
 
-filename_rcv   = 'position_station2.txt'
+filename_rcv   = 'position_station.txt'
 filename_picks = 'temps_pointe.txt'
 filename_vel = 'model_vitesse.txt'
 filename_locbin = 'espace_proba_binaire'

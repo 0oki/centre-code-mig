@@ -1,13 +1,24 @@
 import numpy as np
 
 # Paramètres de grille
-steps = (25, 200, 200) # dz, dx, dy
-nx, ny = 200, 200
-z_bottom = 9_500 # Profondeur max
+
+with open('inp1.txt',"r") as fichier:
+    lignes = fichier.readlines()
+vals_indice_grille=lignes[1].strip().split()
+vals_pas_grille=lignes[3].strip().split()
+nz = int(vals_indice_grille[0])
+nx = int(vals_indice_grille[1])
+ny = int(vals_indice_grille[2])
+
+dz = int(vals_pas_grille[0])
+dx = int(vals_pas_grille[1])
+dy = int(vals_pas_grille[2])
+
+steps = (dz,dx,dy)
 
 # Sources synthétiques
-z,x,y = 7_500, 20_000, 22_000
-src_syn = np.array([(z+500,x,y)])
+z,x,y = 3_500, 20_000, 22_000
+src_syn = np.array([(z,x,y)])
 
 stations_syn_man = np.array(
     [
@@ -17,5 +28,5 @@ stations_syn_man = np.array(
     ]
 )
 
-stations_syn_imp = "position_station2.txt" # Pour l'importation de tableaux numpy de localisations de stations importées.
+stations_syn_imp = "position_station_rd.txt" # Pour l'importation de tableaux numpy de localisations de stations importées.
   

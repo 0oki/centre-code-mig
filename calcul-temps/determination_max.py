@@ -29,7 +29,7 @@ for iy in range(ny):
 maximum=np.max(espace_proba)
 
 #ajout du maximum et des coordonnées des stations dans le fichier resultats du code bash
-stations = np.loadtxt("position_station2.txt")
+stations = np.loadtxt("position_station_rd.txt")
 with open("resultats.csv", "a", newline="") as f:
     writer = csv.writer(f)
     # une ligne : pmax, x1, y1, z1, x2, y2, z2, ...

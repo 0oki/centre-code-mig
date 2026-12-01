@@ -1,11 +1,11 @@
 ! nz,nx,ny dmension of the velocity model 4000m/37000m/40000m
 200 200 200
 ! Mesh spacing Z, X,Y
-200 200 200   
+300 400 400   
 !nsweep for Eikonal
 0
 !nstat
-3
+10
 !sigmapi
 0.5
 !sigmasi
@@ -13,7 +13,7 @@
 !Number of events
 1
 !nparam for velocity model (=0 si .bin)
-9
+18
 ! Filename of the initial velocity model (.txt si nparam!=0, .bin si nparam=0)
 'model.txt'
 ! Filename of the initial S velocity model (as P si nparam!=0, .bin si nparam=0)

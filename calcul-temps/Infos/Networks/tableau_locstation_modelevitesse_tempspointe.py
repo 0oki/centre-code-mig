@@ -1,81 +1,84 @@
 import pandas as pd
 import numpy as np
 
+# 1. Import des fichiers des réseaux
+reseaux = ["1K", "FO", "FR", "LE", "RA"]
+dfs_reseaux = []
+for res in reseaux:
+    df_tmp = pd.read_csv(f"Infos/Networks/reseau{res}.txt", sep="\t")
+    df_tmp.columns = df_tmp.columns.str.strip()
+    df_tmp["Station"] = df_tmp["Station code"].astype(str).str.strip()
+    df_tmp["Reseau"] = res
+    dfs_reseaux.append(df_tmp)
 
-#import des fichiers des réseaux
-res1K=pd.read_csv("Infos/Networks/reseau1K.txt", sep='\t', index_col='Station code ')
-res1K['Reseau']=['1K' for _ in range(len(res1K))]
+df_stations = pd.concat(dfs_reseaux, ignore_index=True)
+df_stations = df_stations.drop_duplicates(subset=["Reseau", "Station"], keep="first")
 
-resFO=pd.read_csv('Infos/Networks/reseauFO.txt', sep='\t', index_col='Station code ')
-resFO['Reseau']=['FO' for _ in range(len(resFO))]
-
-resFR=pd.read_csv('Infos/Networks/reseauFR.txt', sep='\t', index_col='Station code ')
-resFR['Reseau']=['FR' for _ in range(len(resFR))]
-
-resLE=pd.read_csv('Infos/Networks/reseauLE.txt', sep='\t', index_col='Station code ')
-resLE['Reseau']=['LE' for _ in range(len(resLE))]
-
-resRA=pd.read_csv('Infos/Networks/reseauRA.txt', sep='\t', index_col='Station code ')
-resRA['Reseau']=['RA' for _ in range(len(resRA))]
-
-#tables des données sur la localisation des stations
-df_stations=pd.concat([res1K, resFO, resFR, resLE, resRA])
-df_stations.index=df_stations.index.str.strip()
-df_stations.columns=df_stations.columns.str.strip()
-
-#données liées au séisme de Rottershofen
-donnees_seisme=pd.read_csv("Infos/Networks/donnees_seisme_Rittershofen_12_12_2025.csv")
+# 2. Données liées au séisme de Rittershofen
+donnees_seisme = pd.read_csv("Infos/Networks/donnees_seisme_Rittershofen_12_12_2025.csv")
 donnees_seisme[["Reseau", "Station"]] = donnees_seisme["Station"].str.split(".", expand=True)
-donnees_seisme.set_index('Station', inplace=True)
-donnees_seisme=donnees_seisme[(donnees_seisme['Onde_P'].notna()) & (donnees_seisme['Onde_S'].notna())]
-donnees_seisme["Onde_P_seconde"] = pd.to_timedelta(donnees_seisme["Onde_P"]).dt.total_seconds()
-donnees_seisme["Onde_S_seconde"] = pd.to_timedelta(donnees_seisme["Onde_S"]).dt.total_seconds()
+donnees_seisme["Reseau"] = donnees_seisme["Reseau"].str.strip()
+donnees_seisme["Station"] = donnees_seisme["Station"].str.strip()
 
-#sélection dans la table des données
-df_selection=df_stations[df_stations.index.isin(donnees_seisme.index)]
-df_selection[['tp','ts']]=donnees_seisme[['Onde_P_seconde', 'Onde_S_seconde']]
+donnees_seisme = donnees_seisme[
+    donnees_seisme["Onde_P"].notna() & donnees_seisme["Onde_S"].notna()
+].copy()
+donnees_seisme["tp"] = pd.to_timedelta(donnees_seisme["Onde_P"]).dt.total_seconds()
+donnees_seisme["ts"] = pd.to_timedelta(donnees_seisme["Onde_S"]).dt.total_seconds()
+donnees_seisme = donnees_seisme.drop_duplicates(subset=["Reseau", "Station"], keep="first")
 
-#transformation latitude longitude en longeur
-latitude_min=min(df_selection['Latitude'])
-longitude_min=min(df_selection['Longitude'])
-latitude_origine=latitude_min-0.1
-longitude_origine=longitude_min-0.1
-RT=6400*10**3 #rayon de la terre en mètre
+# 3. Fusion stricte sur (Reseau, Station) pour garantir la correspondance 1-pour-1
+df_selection = pd.merge(
+    donnees_seisme[["Reseau", "Station", "tp", "ts"]],
+    df_stations[["Reseau", "Station", "Latitude", "Longitude"]],
+    on=["Reseau", "Station"],
+    how="inner",
+)
 
-def conversion_into_XY(latitude,longitude):
-    x=RT*np.sin(latitude_origine*2*np.pi/360)*(longitude-longitude_origine)*2*np.pi/360 #problématique dans la formule je pense
-    y=RT*(latitude-latitude_origine)*2*np.pi/360
-    return x,y
-
-def conversion_into_latlong(x,y):
-    longitude=x*360/(RT*2*np.pi*np.sin(latitude_origine*2*np.pi/360))+longitude_origine
-    latitude=y*360/(2*np.pi*RT)+latitude_origine
-    return latitude,longitude
-
-print(conversion_into_latlong(23000,20000))
-
-#crétation des colonnes de conversion (position X et Y) et Z (en dur)
-df_selection['X']=conversion_into_XY(df_selection['Latitude'],df_selection['Longitude'])[0]
-df_selection['Y']=conversion_into_XY(df_selection['Latitude'],df_selection['Longitude'])[1]
-df_selection['Z']=[500 for _ in range(len(df_selection))]
-
-#création des fichiers txt associés aux données
-df_selection[['tp','ts']].to_csv('temps_pointe.txt', sep='\t', index=False, header=False)
-df_selection[['Z','X','Y']].to_csv('position_station.txt', sep='\t', index=False, header=False)
+# 4. Transformation latitude/longitude en coordonnées locales (X, Y, Z)
+latitude_min = df_selection["Latitude"].min()
+longitude_min = df_selection["Longitude"].min()
+latitude_origine = latitude_min - 0.1
+longitude_origine = longitude_min - 0.1
+latitude_ref = df_selection["Latitude"].mean()  # Latitude centrale du réseau
+RT = 6_400_000.0  # Rayon de la Terre en mètres
 
 
-# Modèle vitesse
-# Lecture
-df_model_vitesse=pd.read_csv('Velocity_model.csv', sep=None, engine='python')
+def conversion_into_XY(latitude, longitude):
+    x = RT * np.cos(np.radians(latitude_ref)) * np.radians(longitude - longitude_origine)
+    y = RT * np.radians(latitude - latitude_origine)
+    return x, y
 
-df_model_vitesse=df_model_vitesse.rename(columns={'Depth in GRT1 (m TVD MSL)':'Profondeur'})
-df_model_vitesse['Vp/Vs']=df_model_vitesse['Vp/Vs'].str.replace(',','.')
-df_model_vitesse['Profondeur']=df_model_vitesse['Profondeur']+500
 
-#création fichier
-with open('model_vitesse.txt', 'w') as f:
-    for i_couche in range(len(df_model_vitesse)):
-        if df_model_vitesse.iloc[i_couche]['Profondeur']>500:
-            f.write(str(df_model_vitesse.iloc[i_couche]['Vp (m/s)']) + '\n')
-            f.write(df_model_vitesse.iloc[i_couche]['Vp/Vs'] + '\n')
-            f.write(str(df_model_vitesse.iloc[i_couche]['Profondeur']) + '\n')
+def conversion_into_latlong(x, y):
+    longitude = np.degrees(x / (RT * np.cos(np.radians(latitude_ref)))) + longitude_origine
+    latitude = np.degrees(y / RT) + latitude_origine
+    return latitude, longitude
+
+
+df_selection["X"], df_selection["Y"] = conversion_into_XY(
+    df_selection["Latitude"], df_selection["Longitude"]
+)
+df_selection["Z"] = 500.0
+
+# 5. Suppression automatique des éventuels doublons de coordonnées (stations colocalisées)
+df_selection = df_selection.drop_duplicates(subset=["X", "Y", "Z"], keep="first").reset_index(drop=True)
+
+print(f"Nombre de stations uniques retenues : {len(df_selection)}")
+print(df_selection[["Reseau", "Station", "X", "Y", "Z", "tp", "ts"]])
+
+# 6. Export des fichiers d'entrée pour le solveur Fortran
+df_selection[["tp", "ts"]].to_csv("temps_pointe.txt", sep="\t", index=False, header=False)
+df_selection[["Z", "X", "Y"]].to_csv("position_station.txt", sep="\t", index=False, header=False)
+
+# 7. Modèle de vitesse
+df_model_vitesse = pd.read_csv("Velocity_model.csv", sep=None, engine="python")
+df_model_vitesse = df_model_vitesse.rename(columns={"Depth in GRT1 (m TVD MSL)": "Profondeur"})
+df_model_vitesse["Vp/Vs"] = df_model_vitesse["Vp/Vs"].astype(str).str.replace(",", ".")
+df_model_vitesse["Profondeur"] = df_model_vitesse["Profondeur"] + 500
+
+with open("model_vitesse.txt", "w") as f:
+    for _, row in df_model_vitesse[df_model_vitesse["Profondeur"] > 500].iterrows():
+        f.write(f"{row['Vp (m/s)']}\n")
+        f.write(f"{row['Vp/Vs']}\n")
+        f.write(f"{row['Profondeur']}\n")

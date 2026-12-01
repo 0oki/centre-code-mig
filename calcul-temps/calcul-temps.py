@@ -2,7 +2,7 @@ import numpy as np
 from fteik import compute_traveltimes, interpolator
 import pandas as pd
 from speed_model import load_csv, build_velocity
-from parameters import steps, nx, ny, z_bottom, src_syn, stations_syn
+from parameters import steps, nx, ny, z_bottom, src_syn, stations_syn_man, stations_syn_imp
 
 def load_files(respath, locpath, timepath, nb_stations): 
     """
@@ -16,7 +16,7 @@ def load_files(respath, locpath, timepath, nb_stations):
     res = row[0].strip().split()
     loc = [float(res[k]) for k in range(3)]
 
-    src = np.array([(loc[2],loc[0],loc[1])])
+    src = np.array([(loc[2] + 500,loc[0],loc[1])])
 
     # Importation du temps d'origine
     t0 = float(res[3])
@@ -33,7 +33,7 @@ def load_files(respath, locpath, timepath, nb_stations):
 
     return src, recepteurs, (tpo, tso)
 
-def time_calculation(steps, ny, nx, velpath, z_bottom, synthetic=False, loadres=None, src=None, recepteurs=None, reception=False, txt=False):
+def time_calculation(steps, ny, nx, velpath, z_bottom, synthetic=False, loadres=None, src=None, recepteurs=None, reception=False, txt=False, manuel=True, nb_stations=0, locpath=stations_syn_imp):
     """
     --steps : (dz, dx, dy) indiqués dans parameters.py
     --ny, nx : idem
@@ -45,6 +45,7 @@ def time_calculation(steps, ny, nx, velpath, z_bottom, synthetic=False, loadres=
     // IMPORTANT : pour l'instant la fonction ne gère qu'une seule liste de récepteurs commune à tous les séismes.
     --src : array de tuples (z,x,y) de coordonnées de séismes.
     --txt : mettre True pour renvoyer un fichier comme temps_pointe.txt. Ne traite qu'un seul séisme à la fois.
+    --manuel : pour prendre des stations manuellement (True) ou charger des stations extérieures (format npy)
 
     --La fonction enregistre les grilles numpy de temps de réception dans le dossier grilles-temps sous le format "numéro_type_z-x-y". 
     --Elle enregistre les temps de réception dans des tableaux numpy dans temps-reception sous le format "numéro_type_z-x-y". 
@@ -62,6 +63,10 @@ def time_calculation(steps, ny, nx, velpath, z_bottom, synthetic=False, loadres=
     # Si l'on importe des données de l'extérieur
     if not synthetic:
         src, recepteurs, (tpo, tso) = loadres
+
+    if not manuel:
+        recepteurs = pd.read_csv(locpath, sep=r"\s+", header=None).iloc[:nb_stations]
+        recepteurs = recepteurs.to_numpy(dtype=float)
 
    
     # Grilles de temps
@@ -106,6 +111,6 @@ def main():
     time_calculation(steps, ny, nx, "Velocity_model.csv", z_bottom,  synthetic=False, )
 
     """
-    time_calculation(steps, ny, nx, "Velocity_model.csv", z_bottom=z_bottom, synthetic=True, src=src_syn, reception=True, recepteurs=stations_syn, txt=True)
+    time_calculation(steps,ny,nx,"Velocity_model.csv",z_bottom, synthetic=True, src=src_syn, reception=True, txt=True, manuel=False, nb_stations=5)
 
 main()

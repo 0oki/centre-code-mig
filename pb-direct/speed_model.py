@@ -9,8 +9,17 @@ def shift_depth(path,shift=500, min_depth=500):
     vals = vals[idx_min*3:]
     np.savetxt(path, vals)
 
+def change_vp(path,percentage):
+    vals = np.loadtxt(f"modeles-vitesse/{path}", dtype=float).ravel()
+    vals[0::3] *= percentage
+    np.savetxt(f"modeles-vitesse/modified_{path}", vals)
 
-def load_txt(path,):
+def change_ratio(path,percentage):
+    vals = np.loadtxt(f"modeles-vitesse/{path}", dtype=float).ravel()
+    vals[1::3] *= percentage
+    np.savetxt(f"modeles-vitesse/rmodified_{path}", vals)
+
+def load_txt(path):
     """
     Lit model_vitesse.txt : paquets de 3 lignes -> Vp (m/s), Vp/Vs, profondeur du toit (m).
 
@@ -40,3 +49,6 @@ def build_velocity(layers, wavetype, dz, nx, ny, nz):
 
     return vel
 
+# change_vp("mdv_rth2.txt",1.04)
+# shift_depth("modeles-vitesse/mdv_rth3.txt")
+change_ratio("mdv_rth2.txt",0.96)

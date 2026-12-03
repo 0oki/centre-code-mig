@@ -14,6 +14,22 @@ dz = int(vals_pas_grille[0])
 dx = int(vals_pas_grille[1])
 dy = int(vals_pas_grille[2])
 
+with open('pb-inverse/resultat_loc','r') as fichier:
+    lignes=fichier.readlines()
+x0 = int(np.clip(float(lignes[0].strip().split()[0]) // dx, 0, nx - 1))
+y0 = int(np.clip(float(lignes[0].strip().split()[1]) // dy, 0, ny - 1))
+z0 = int(np.clip(((float(lignes[0].strip().split()[2])) + 500) // dz, 0, nz - 1))
+
+# --- Réglages
+DEMI = 3000, 3000, 2000 # x,y,z
+SEUIL_3D = 0.5
+SEUIL_2D = 0.05
+CMAP = "jet"
+
+xlim = (dx*x0 - DEMI[0], dx*x0 + DEMI[0])
+ylim = (dy*y0 - DEMI[1], dy*y0 + DEMI[1])
+zlim = (dz*z0 - DEMI[2], dz*z0 + DEMI[2])
+
 
 # Lecture du format binaire avec numpy (sachant que les valeurs (float) sont coder 
 # sur 4 octets)
@@ -23,18 +39,65 @@ dy = int(vals_pas_grille[2])
 valeurs_1d = np.fromfile("pb-inverse/espace_proba_binaire", dtype=np.float32, count=nx*ny*nz)
 
 #transformation du texte en tableau numpy à 3 entré
-espace_proba=np.zeros((nx,ny,nz))
-j=0
-for iy in range(ny):
-    for ix in range(nx):
-        for iz in range(nz):
-            espace_proba[ix,iy,iz]=valeurs_1d[j]
-            j+=1
+espace_proba = valeurs_1d.reshape((nz, nx, ny), order="F").transpose(1, 2, 0)
 
-#noramisation pour avoir une idée de ce que cela représente (pas forcément pertinent)
+#normalisation pour avoir une idée de ce que cela représente (pas forcément pertinent)
 espace_proba=espace_proba / np.max(espace_proba)
 
+# --- Fonctions de tracé
+def nuage_2D(a, b, n1, n2, d1, d2, axis, ax, coupe=False):
 
+    if coupe:
+        if axis == 0:
+            planAB_proba=espace_proba[x0,:,:]
+        elif axis == 1:
+            planAB_proba=espace_proba[:,y0,:]
+        else:
+            planAB_proba=espace_proba[:,:,z0]
+    else:
+        planAB_proba=np.sum(espace_proba,axis=axis)
+
+    a_idx, b_idx = np.indices((n1, n2))
+    A = a_idx * d1
+    B = b_idx * d2
+    A_flat = A.flatten()
+    B_flat = B.flatten()
+    proba_planAB_flat = planAB_proba.flatten()
+    #masque
+    seuil = SEUIL_2D * np.max(proba_planAB_flat)
+    masque = proba_planAB_flat > seuil
+
+    A_plot = A_flat[masque]
+    B_plot = B_flat[masque]
+    proba_planAB_plot = proba_planAB_flat[masque]
+    sc=ax.scatter(A_plot, B_plot, c=proba_planAB_plot, cmap="jet", marker="o", alpha=0.8)
+
+    if coupe:
+        if axis == 0:
+            ax.set_title(r"Coupe $(x_0 Y Z)$")
+        elif axis == 1:
+            ax.set_title(r"Coupe $(X y_0 Z)$")
+        else:
+            ax.set_title(r"Coupe $(X Y z_0)$")
+    else:
+        ax.set_title(fr"Projection sur le plan ${a}{b}$")
+    ax.set_xlabel(fr"${a}$ (m)")
+    ax.set_ylabel(fr"${b}$ (m)")
+
+    if a == "Z" or b == "Z":
+        ax.invert_yaxis()
+
+    if axis == 0:
+        ax.set_xlim(*ylim)
+        ax.set_ylim(*zlim)
+    elif axis == 1:
+        ax.set_xlim(*xlim)
+        ax.set_ylim(*zlim)
+    else:
+        ax.set_xlim(*xlim)
+        ax.set_ylim(*ylim)
+
+    return sc
 
 
 
@@ -54,9 +117,9 @@ y_flat = Y.flatten()
 z_flat = Z.flatten()
 proba_espace_flat = espace_proba.flatten()
 
-# Pour éviter d'avoir trop de point créer un masque
+# Pour éviter d'avoir trop de points, créer un masque
 # Par exemple, on ne garde que les points > 10% de la probabilité maximale
-seuil = 0.7 * np.max(proba_espace_flat)
+seuil = SEUIL_3D * np.max(proba_espace_flat)
 masque = proba_espace_flat > seuil
 
 x_plot = x_flat[masque]
@@ -64,10 +127,14 @@ y_plot = y_flat[masque]
 z_plot = z_flat[masque]
 proba_espace_plot = proba_espace_flat[masque]
 
-# on affiche le nuages de points
+# on affiche le nuage de points
 fig = plt.figure(figsize=(8, 6))
 ax = fig.add_subplot(projection="3d")
 sc=ax.scatter(x_plot, y_plot, z_plot, c=proba_espace_plot, cmap="jet", marker="o", alpha=0.8)
+
+ax.set_xlim(*xlim)
+ax.set_ylim(*ylim)
+ax.set_zlim(*zlim)
 
 ax.set_xlabel("X (m)")
 ax.set_ylabel("Y (m)")
@@ -83,80 +150,19 @@ plt.show()
 
 
 
-
-
-
-
-
-
-#Trois graphique de projection de probabilité
+#Trois graphiques de projection de probabilité
 fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(15, 5))
 
 #figure 1 : plan XY
-planXY_proba=np.sum(espace_proba,axis=2)
-x1_idx, y1_idx = np.indices((nx, ny))
-X1 = x1_idx * dx
-Y1 = y1_idx * dy
-x1_flat = X1.flatten()
-y1_flat = Y1.flatten()
-proba_planXY_flat = planXY_proba.flatten()
-#masque
-seuil1 = 0.1 * np.max(proba_planXY_flat)
-masque1 = proba_planXY_flat > seuil1
-
-x1_plot = x1_flat[masque1]
-y1_plot = y1_flat[masque1]
-proba_planXY_plot = proba_planXY_flat[masque1]
-sc1=ax1.scatter(x1_plot, y1_plot, c=proba_planXY_plot, cmap="jet", marker="o", alpha=0.8)
-ax1.set_title("projection sur le plan XY")
-ax1.set_xlabel("X (m)")
-ax1.set_ylabel("Y (m)")
+sc1 = nuage_2D("X","Y", nx, ny, dx, dy, 2, ax1)
 fig.colorbar(sc1, ax=ax1, fraction=0.046, pad=0.04)
 
 #figure 2 : plan XZ
-planXZ_proba=np.sum(espace_proba,axis=1)
-x2_idx, z2_idx = np.indices((nx, nz))
-X2 = x2_idx * dx
-Z2 = z2_idx * dy
-x2_flat = X2.flatten()
-z2_flat = Z2.flatten()
-proba_planXZ_flat = planXZ_proba.flatten()
-
-#masque
-seuil2 = 0.05 * np.max(proba_planXY_flat)
-masque2 = proba_planXZ_flat > seuil2
-
-x2_plot = x2_flat[masque2]
-z2_plot = z2_flat[masque2]
-proba_planXZ_plot = proba_planXZ_flat[masque2]
-sc2=ax2.scatter(x2_plot, z2_plot, c=proba_planXZ_plot, cmap="jet", marker="o", alpha=0.8)
-ax2.set_title("projection sur le plan XZ")
-ax2.set_xlabel("X (m)")
-ax2.set_ylabel("Z (m)")
-ax2.invert_yaxis()
+sc2 = nuage_2D("X","Z", nx, nz, dx, dz, 1, ax2)
 fig.colorbar(sc2, ax=ax2, fraction=0.046, pad=0.04)
 
 #figure 3 : plan YZ
-planYZ_proba=np.sum(espace_proba,axis=0)
-y3_idx, z3_idx = np.indices((ny, nz))
-Y3 = y3_idx * dx
-Z3 = z3_idx * dy
-y3_flat = Y3.flatten()
-z3_flat = Z3.flatten()
-proba_planYZ_flat = planYZ_proba.flatten()
-
-#masque
-seuil3 = 0.05 * np.max(proba_planYZ_flat)
-masque3 = proba_planYZ_flat > seuil3
-
-y3_plot = y3_flat[masque3]
-z3_plot = z3_flat[masque3]
-proba_planYZ_plot = proba_planYZ_flat[masque3]
-sc3=ax3.scatter(y3_plot, z3_plot, c=proba_planYZ_plot, cmap="jet", marker="o", alpha=0.8)
-ax3.set_title("projection sur le plan YZ")
-ax3.set_xlabel("Y (m)")
-ax3.set_ylabel("Z (m)")
-ax3.invert_yaxis()
+sc3 = nuage_2D("Y","Z", ny, nz, dy, dz, 0, ax3)
 fig.colorbar(sc3, ax=ax3, fraction=0.046, pad=0.04)
 
 
@@ -165,87 +171,23 @@ plt.show()
 
 
 #affichage des plans contenant le seisme (selon la simulation)
-#on récupère les coordonées du seisme:
-with open('pb-inverse/resultat_loc','r') as fichier:
-    lignes=fichier.readlines()
-x0=int(float(lignes[0].strip().split()[0])//dx)
-y0=int(float(lignes[0].strip().split()[1])//dy)
-z0=int(float(lignes[0].strip().split()[2])//dz)
+
 
 
 fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(15, 5))
 
 #figure 1 : plan z0 XY
-planz0XY=espace_proba[:,:,z0]
-x1_idx, y1_idx = np.indices((nx, ny))
-X1 = x1_idx * dx
-Y1 = y1_idx * dy
-x1_flat = X1.flatten()
-y1_flat = Y1.flatten()
-planz0XY_flat = planz0XY.flatten()
-#masque
-seuil1 = 0.05 * np.max(planz0XY_flat)
-masque1 = planz0XY_flat > seuil1
-
-x1_plot = x1_flat[masque1]
-y1_plot = y1_flat[masque1]
-planz0XY_plot = planz0XY_flat[masque1]
-sc1=ax1.scatter(x1_plot, y1_plot, c=planz0XY_plot, cmap="jet", marker="o", alpha=0.8)
-ax1.set_title("probabilité sur plan XY passant z0 seisme")
-ax1.set_xlabel("X (m)")
-ax1.set_ylabel("Y (m)")
+sc1 = nuage_2D("X","Y",nx,ny,dx,dy,2,ax1,True)
 fig.colorbar(sc1, ax=ax1, fraction=0.046, pad=0.04)
 
 #figure 2 : plan y0 XZ
-plany0XZ=espace_proba[:,y0,:]
-x2_idx, z2_idx = np.indices((nx, nz))
-X2 = x2_idx * dx
-Z2 = z2_idx * dy
-x2_flat = X2.flatten()
-z2_flat = Z2.flatten()
-plany0XZ_flat = plany0XZ.flatten()
-
-#masque
-seuil2 = 0.05 * np.max(plany0XZ_flat)
-masque2 = plany0XZ_flat > seuil2
-
-x2_plot = x2_flat[masque2]
-z2_plot = z2_flat[masque2]
-plany0XZ = plany0XZ_flat[masque2]
-sc2=ax2.scatter(x2_plot, z2_plot, c=plany0XZ, cmap="jet", marker="o", alpha=0.8)
-ax2.set_title("probabilité sur plan XZ passant y0 seisme")
-ax2.set_xlabel("X (m)")
-ax2.set_ylabel("Z (m)")
-ax2.invert_yaxis()
+sc2 = nuage_2D("X","Z",nx,nz,dx,dz,1,ax2,True)
 fig.colorbar(sc2, ax=ax2, fraction=0.046, pad=0.04)
 
 #figure 3 : plan x0 YZ
-planx0YZ=espace_proba[x0,:,:]
-y3_idx, z3_idx = np.indices((ny, nz))
-Y3 = y3_idx * dx
-Z3 = z3_idx * dy
-y3_flat = Y3.flatten()
-z3_flat = Z3.flatten()
-planx0YZ_flat = planx0YZ.flatten()
-
-#masque
-seuil3 = 0.05 * np.max(planx0YZ_flat)
-masque3 = planx0YZ_flat > seuil3
-
-y3_plot = y3_flat[masque3]
-z3_plot = z3_flat[masque3]
-planx0YZ_plot = planx0YZ_flat[masque3]
-sc3=ax3.scatter(y3_plot, z3_plot, c=planx0YZ_plot, cmap="jet", marker="o", alpha=0.8)
-ax3.set_title("probabilité sur plan YZ passant x0 seisme")
-ax3.set_xlabel("Y (m)")
-ax3.set_ylabel("Z (m)")
-ax3.invert_yaxis()
+sc3 = nuage_2D("Y","Z",ny,nz,dy,dz,0,ax3,True)
 fig.colorbar(sc3, ax=ax3, fraction=0.046, pad=0.04)
 
 
 plt.tight_layout()
 plt.show()
-
-
-
-#probabilité 1D 

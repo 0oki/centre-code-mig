@@ -5,15 +5,15 @@
 !nsweep for Eikonal
 0
 !nstat
-10
+18
 !sigmapi
-0.5
+0.3
 !sigmasi
 1.0
 !Number of events
 1
 !nparam for velocity model (=0 si .bin)
-18
+27
 ! Filename of the initial velocity model (.txt si nparam!=0, .bin si nparam=0)
 'model.txt'
 ! Filename of the initial S velocity model (as P si nparam!=0, .bin si nparam=0)

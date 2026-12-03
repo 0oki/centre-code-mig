@@ -19,7 +19,7 @@ real,allocatable,dimension(:,:,:)::sumtcal,ressum,resi,t0j
 
 filename_rcv   = 'pos-stations/position_stations.txt'
 filename_picks = 'temps-reception/temps_pointe.txt'
-filename_vel = 'modeles-vitesse/mdv_rth.txt'
+filename_vel = 'modeles-vitesse/rmodified_mdv_rth2.txt'
 filename_locbin = 'pb-inverse/espace_proba_binaire'
 filename_loc = 'pb-inverse/resultat_loc' 
 

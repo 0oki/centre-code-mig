@@ -31,7 +31,7 @@ def rand_pos(n):
 # --- Calcul du tableau de positions
 positions_stations = rand_pos(n)
 #positions_stations = (positions_stations/steps).astype(int) * steps
-np.savetxt("pos-stations/position_station_rd.txt", positions_stations)
+np.savetxt("pos-stations/position_stations_rd.txt", positions_stations)
 
 r_st = np.hypot(positions_stations[:, 1] - a, positions_stations[:, 2] - b)
 assert np.all((r_st >= r_min) & (r_st <= r_max))

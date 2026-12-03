@@ -118,10 +118,10 @@ def main():
     """
 
     '''À décommenter pour travailler sur des séismes synthétiques'''
-    # time_calculation(steps,ny,nx,"modeles-vitesse/mdv_vdh.txt", synthetic=True, src=src_syn, reception=True, txt=True, manuel=False, nb_stations=nb_stations)
+    #time_calculation(steps,ny,nx,"modeles-vitesse/mdv_rth.txt", synthetic=True, src=src_syn, reception=True, txt=True, manuel=False, nb_stations=nb_stations)
 
-    '''À décommenter pour travialler sur des séismes réels'''
+    '''À décommenter pour travailler sur des séismes réels'''
     loadres = load_files("pb-inverse/resultat_loc", "pos-stations/position_stations.txt", "temps-reception/temps_pointe.txt", nb_stations=nb_stations)
-    time_calculation(steps, ny, nx, "modeles-vitesse/mdv_rth.txt", loadres=loadres,  synthetic=False, reception=True, manuel=True, nb_stations=nb_stations)
+    time_calculation(steps, ny, nx, "modeles-vitesse/rmodified_mdv_rth2.txt", loadres=loadres,  synthetic=False, reception=True, manuel=True, nb_stations=nb_stations)
 
 main()
